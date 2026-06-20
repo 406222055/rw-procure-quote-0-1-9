@@ -235,6 +235,12 @@ function renderQuoteTable(request, quotes, order) {
             ? `<span class="date-expired">${escapeHTML(quote.validUntil)}</span>`
             : escapeHTML(quote.validUntil);
           const showRecommended = v.status !== 'expired' && quote.isRecommended;
+          const buttonDisabled = !!order;
+          const buttonText = order
+            ? '已下单'
+            : v.status === 'expired'
+            ? '尝试下单'
+            : '生成订单';
           return `
           <tr class="${rowClass}">
             <td>
@@ -253,8 +259,8 @@ function renderQuoteTable(request, quotes, order) {
             <td>${escapeHTML(quote.paymentTerms)}</td>
             <td>${validUntilDisplay}</td>
             <td>
-              <button class="order-button${v.status === 'expired' ? ' expired' : ''}" data-order data-request-id="${request.id}" data-quote-id="${quote.id}" ${order || v.status === 'expired' ? 'disabled' : ''}>
-                ${order ? '已下单' : v.status === 'expired' ? '已过期' : '生成订单'}
+              <button class="order-button${v.status === 'expired' ? ' expired' : ''}" data-order data-request-id="${request.id}" data-quote-id="${quote.id}" ${buttonDisabled ? 'disabled' : ''}>
+                ${buttonText}
               </button>
             </td>
           </tr>
