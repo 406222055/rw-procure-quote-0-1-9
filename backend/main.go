@@ -260,6 +260,21 @@ func (a *App) createOrder(w http.ResponseWriter, r *http.Request, requestID stri
 		writeError(w, http.StatusNotFound, "quote not found for request")
 		return
 	}
+	validUntil, err := time.Parse("2006-01-02", quote.ValidUntil)
+	if err != nil {
+		a.mu.Unlock()
+		writeError(w, http.StatusBadRequest, "报价有效期格式无效")
+		return
+	}
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+	if validUntil.Before(today) {
+		expiredDays := int(today.Sub(validUntil).Hours() / 24)
+		a.mu.Unlock()
+		writeError(w, http.StatusBadRequest,
+			fmt.Sprintf("报价已过期，无法下单。该报价由「%s」提供，有效期至 %s，已过期 %d 天。请选择其他有效报价或重新询价。",
+				quote.SupplierName, quote.ValidUntil, expiredDays))
+		return
+	}
 	if existing := a.findOrderByRequestLocked(requestID); existing != nil {
 		result := a.snapshotLocked()
 		a.mu.Unlock()
@@ -288,7 +303,7 @@ func (a *App) createOrder(w http.ResponseWriter, r *http.Request, requestID stri
 			break
 		}
 	}
-	err := a.saveLocked()
+	err = a.saveLocked()
 	result := a.snapshotLocked()
 	a.mu.Unlock()
 	if err != nil {
@@ -311,12 +326,17 @@ func (a *App) snapshotLocked() StoreData {
 	bestByRequest := map[string]string{}
 	bestTotal := map[string]int{}
 	quantityByRequest := map[string]int{}
+	now := time.Now().UTC().Truncate(24 * time.Hour)
 	for _, req := range a.data.Requests {
 		quantityByRequest[req.ID] = req.Quantity
 	}
 	for _, quote := range result.Quotes {
 		quantity := quantityByRequest[quote.RequestID]
 		total := quote.UnitPriceCents*quantity + quote.FreightCents
+		validUntil, parseErr := time.Parse("2006-01-02", quote.ValidUntil)
+		if parseErr != nil || validUntil.Before(now) {
+			continue
+		}
 		if _, ok := bestTotal[quote.RequestID]; !ok || total < bestTotal[quote.RequestID] {
 			bestTotal[quote.RequestID] = total
 			bestByRequest[quote.RequestID] = quote.ID
@@ -436,7 +456,7 @@ func seedData() StoreData {
 				FreightCents:   3500,
 				LeadDays:       9,
 				PaymentTerms:   "Net 30",
-				ValidUntil:     now.AddDate(0, 0, 11).Format("2006-01-02"),
+				ValidUntil:     now.AddDate(0, 0, 15).Format("2006-01-02"),
 				Remark:         "Includes standard warranty.",
 				CreatedAt:      now.Add(-90 * time.Minute).Format(time.RFC3339),
 			},
@@ -448,9 +468,21 @@ func seedData() StoreData {
 				FreightCents:   5200,
 				LeadDays:       12,
 				PaymentTerms:   "50% deposit",
-				ValidUntil:     now.AddDate(0, 0, 13).Format("2006-01-02"),
+				ValidUntil:     now.AddDate(0, 0, 5).Format("2006-01-02"),
 				Remark:         "Lowest unit price but slower delivery.",
 				CreatedAt:      now.Add(-80 * time.Minute).Format(time.RFC3339),
+			},
+			{
+				ID:             "quote-seed-003",
+				RequestID:      req.ID,
+				SupplierName:   "Omega Parts",
+				UnitPriceCents: 35800,
+				FreightCents:   6100,
+				LeadDays:       14,
+				PaymentTerms:   "Net 60",
+				ValidUntil:     now.AddDate(0, 0, -3).Format("2006-01-02"),
+				Remark:         "Best total price but quote has expired.",
+				CreatedAt:      now.Add(-70 * time.Minute).Format(time.RFC3339),
 			},
 		},
 		Orders: []PurchaseOrder{},

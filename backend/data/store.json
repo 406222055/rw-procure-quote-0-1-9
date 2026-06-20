@@ -10,21 +10,47 @@
       "requester": "Ops Team",
       "note": "Rugged tablets for warehouse receiving stations.",
       "status": "quoting",
-      "createdAt": "2026-06-20T04:13:53Z",
-      "updatedAt": "2026-06-20T04:13:53Z"
+      "createdAt": "2026-06-20T05:21:44Z",
+      "updatedAt": "2026-06-20T05:21:44Z"
     },
     {
-      "id": "req-1c2d6942d8a6",
-      "itemName": "Safety Gloves",
-      "quantity": 40,
-      "unit": "boxes",
-      "budgetCents": 120000,
-      "requiredDate": "2026-07-20",
-      "requester": "QA Team",
-      "note": "Cut resistant gloves for inspection line.",
-      "status": "ordered",
-      "createdAt": "2026-06-20T06:20:01Z",
-      "updatedAt": "2026-06-20T06:20:01Z"
+      "id": "req-7cc8eced67ba",
+      "itemName": "Test Item",
+      "quantity": 1,
+      "unit": "pcs",
+      "budgetCents": 100000000,
+      "requiredDate": "2026-12-31",
+      "requester": "Test User",
+      "note": "Test",
+      "status": "quoting",
+      "createdAt": "2026-06-20T07:21:46Z",
+      "updatedAt": "2026-06-20T07:21:46Z"
+    },
+    {
+      "id": "req-1e8cf5d4f1f4",
+      "itemName": "Review Attachment Probe",
+      "quantity": 1,
+      "unit": "pcs",
+      "budgetCents": 100,
+      "requiredDate": "2026-07-01",
+      "requester": "Review",
+      "note": "probe",
+      "status": "quoting",
+      "createdAt": "2026-06-20T07:22:35Z",
+      "updatedAt": "2026-06-20T07:22:35Z"
+    },
+    {
+      "id": "req-5e0880226404",
+      "itemName": "Review Download Probe",
+      "quantity": 1,
+      "unit": "pcs",
+      "budgetCents": 100,
+      "requiredDate": "2026-07-01",
+      "requester": "Review",
+      "note": "probe",
+      "status": "quoting",
+      "createdAt": "2026-06-20T07:27:43Z",
+      "updatedAt": "2026-06-20T07:27:43Z"
     }
   ],
   "quotes": [
@@ -36,9 +62,9 @@
       "freightCents": 3500,
       "leadDays": 9,
       "paymentTerms": "Net 30",
-      "validUntil": "2026-07-01",
+      "validUntil": "2026-07-05",
       "remark": "Includes standard warranty.",
-      "createdAt": "2026-06-20T04:43:53Z",
+      "createdAt": "2026-06-20T05:51:44Z",
       "totalCents": 0,
       "isRecommended": false
     },
@@ -50,38 +76,26 @@
       "freightCents": 5200,
       "leadDays": 12,
       "paymentTerms": "50% deposit",
-      "validUntil": "2026-07-03",
+      "validUntil": "2026-06-25",
       "remark": "Lowest unit price but slower delivery.",
-      "createdAt": "2026-06-20T04:53:53Z",
+      "createdAt": "2026-06-20T06:01:44Z",
       "totalCents": 0,
       "isRecommended": false
     },
     {
-      "id": "quote-b05518f7be0c",
-      "requestId": "req-1c2d6942d8a6",
-      "supplierName": "Metro Industrial",
-      "unitPriceCents": 2600,
-      "freightCents": 9000,
-      "leadDays": 6,
-      "paymentTerms": "Net 30",
-      "validUntil": "2026-07-05",
-      "remark": "Fastest delivery.",
-      "createdAt": "2026-06-20T06:20:01Z",
+      "id": "quote-seed-003",
+      "requestId": "req-seed-001",
+      "supplierName": "Omega Parts",
+      "unitPriceCents": 35800,
+      "freightCents": 6100,
+      "leadDays": 14,
+      "paymentTerms": "Net 60",
+      "validUntil": "2026-06-17",
+      "remark": "Best total price but quote has expired.",
+      "createdAt": "2026-06-20T06:11:44Z",
       "totalCents": 0,
       "isRecommended": false
     }
   ],
-  "orders": [
-    {
-      "id": "po-b8a047d1307a",
-      "orderNo": "PO-20260620-001",
-      "requestId": "req-1c2d6942d8a6",
-      "quoteId": "quote-b05518f7be0c",
-      "supplierName": "Metro Industrial",
-      "totalCents": 113000,
-      "expectedDeliveryDate": "2026-06-26",
-      "status": "created",
-      "createdAt": "2026-06-20T06:20:01Z"
-    }
-  ]
+  "orders": []
 }

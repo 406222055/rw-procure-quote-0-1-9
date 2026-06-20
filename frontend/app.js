@@ -87,12 +87,16 @@ async function createQuote(event) {
 }
 
 async function createOrder(requestId, quoteId) {
-  const data = await api(`/api/requests/${requestId}/orders`, {
-    method: 'POST',
-    body: JSON.stringify({ quoteId }),
-  });
-  applyState(data);
-  toast('采购订单已生成');
+  try {
+    const data = await api(`/api/requests/${requestId}/orders`, {
+      method: 'POST',
+      body: JSON.stringify({ quoteId }),
+    });
+    applyState(data);
+    toast('采购订单已生成');
+  } catch (error) {
+    toast(error.message, 'error');
+  }
 }
 
 async function api(path, options = {}) {
@@ -148,7 +152,7 @@ function renderRequests() {
   $('#request-list').innerHTML = state.requests.map(renderRequestCard).join('');
   document.querySelectorAll('[data-order]').forEach((button) => {
     button.addEventListener('click', () => {
-      createOrder(button.dataset.requestId, button.dataset.quoteId).catch((error) => toast(error.message));
+      createOrder(button.dataset.requestId, button.dataset.quoteId);
     });
   });
 }
@@ -179,7 +183,31 @@ function renderRequestCard(request) {
   `;
 }
 
+function getQuoteValidity(validUntil) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const until = new Date(validUntil + 'T00:00:00');
+  const diffMs = until.getTime() - today.getTime();
+  const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return { status: 'expired', days: diffDays };
+  if (diffDays <= 7) return { status: 'expiring', days: diffDays };
+  return { status: 'valid', days: diffDays };
+}
+
+function isQuoteValid(validUntil) {
+  return getQuoteValidity(validUntil).status !== 'expired';
+}
+
 function renderQuoteTable(request, quotes, order) {
+  const sortedQuotes = [...quotes].sort((a, b) => {
+    const va = getQuoteValidity(a.validUntil);
+    const vb = getQuoteValidity(b.validUntil);
+    const orderMap = { expired: 2, expiring: 1, valid: 0 };
+    if (orderMap[va.status] !== orderMap[vb.status]) {
+      return orderMap[va.status] - orderMap[vb.status];
+    }
+    return a.totalCents - b.totalCents;
+  });
   return `
     <table class="quote-table">
       <thead>
@@ -190,25 +218,47 @@ function renderQuoteTable(request, quotes, order) {
           <th>总价</th>
           <th>交期</th>
           <th>付款</th>
+          <th>有效期</th>
           <th>操作</th>
         </tr>
       </thead>
       <tbody>
-        ${quotes.map((quote) => `
-          <tr>
-            <td>${escapeHTML(quote.supplierName)} ${quote.isRecommended ? '<span class="badge done">推荐</span>' : ''}</td>
+        ${sortedQuotes.map((quote) => {
+          const v = getQuoteValidity(quote.validUntil);
+          const rowClass = v.status === 'expired' ? 'quote-expired' : v.status === 'expiring' ? 'quote-expiring' : '';
+          const validityBadge = v.status === 'expired'
+            ? `<span class="badge danger">已过期${Math.abs(v.days)}天</span>`
+            : v.status === 'expiring'
+            ? `<span class="badge warn">${v.days === 0 ? '今日到期' : v.days + '天后到期'}</span>`
+            : '';
+          const validUntilDisplay = v.status === 'expired'
+            ? `<span class="date-expired">${escapeHTML(quote.validUntil)}</span>`
+            : escapeHTML(quote.validUntil);
+          const showRecommended = v.status !== 'expired' && quote.isRecommended;
+          return `
+          <tr class="${rowClass}">
+            <td>
+              <div class="supplier-cell">
+                <span class="supplier-name">${escapeHTML(quote.supplierName)}</span>
+                <div class="badge-row">
+                  ${showRecommended ? '<span class="badge done">推荐</span>' : ''}
+                  ${validityBadge}
+                </div>
+              </div>
+            </td>
             <td>${formatCents(quote.unitPriceCents)}</td>
             <td>${formatCents(quote.freightCents)}</td>
             <td><strong>${formatCents(quote.totalCents)}</strong></td>
             <td>${quote.leadDays} 天</td>
             <td>${escapeHTML(quote.paymentTerms)}</td>
+            <td>${validUntilDisplay}</td>
             <td>
-              <button class="order-button" data-order data-request-id="${request.id}" data-quote-id="${quote.id}" ${order ? 'disabled' : ''}>
-                ${order ? '已下单' : '生成订单'}
+              <button class="order-button${v.status === 'expired' ? ' expired' : ''}" data-order data-request-id="${request.id}" data-quote-id="${quote.id}" ${order || v.status === 'expired' ? 'disabled' : ''}>
+                ${order ? '已下单' : v.status === 'expired' ? '已过期' : '生成订单'}
               </button>
             </td>
           </tr>
-        `).join('')}
+        `}).join('')}
       </tbody>
     </table>
   `;
@@ -222,12 +272,14 @@ function toCents(value) {
   return Math.round(Number(value || 0) * 100);
 }
 
-function toast(message) {
+function toast(message, type) {
   const el = $('#toast');
   el.textContent = message;
-  el.classList.add('show');
+  el.className = 'toast show' + (type === 'error' ? ' toast-error' : '');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.remove('show'), 1800);
+  toast.timer = setTimeout(() => {
+    el.classList.remove('show');
+  }, type === 'error' ? 4000 : 1800);
 }
 
 function escapeHTML(value) {

@@ -269,9 +269,84 @@ textarea:focus {
   color: var(--warn);
 }
 
+.badge.danger {
+  background: #fde8e8;
+  color: var(--danger);
+}
+
 .badge.done {
   background: #e6f3ef;
   color: var(--accent);
+}
+
+.supplier-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.supplier-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quote-table tr.quote-expiring td {
+  background: #fff8ed;
+}
+
+.quote-table tr.quote-expiring:hover td {
+  background: #fff0d4;
+}
+
+.quote-table tr.quote-expiring .supplier-name {
+  color: var(--warn);
+}
+
+.quote-table tr.quote-expired td {
+  background: #fef2f2;
+  color: var(--muted);
+  position: relative;
+}
+
+.quote-table tr.quote-expired td::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--danger);
+}
+
+.quote-table tr.quote-expired td strong {
+  color: var(--muted);
+}
+
+.quote-table tr.quote-expired .supplier-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.date-expired {
+  text-decoration: line-through;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.order-button.expired {
+  background: var(--danger);
+}
+
+.order-button.expired:disabled {
+  background: #c8a0a0;
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 .quote-table {
@@ -325,6 +400,11 @@ textarea:focus {
   transform: translateY(120%);
   transition: transform 160ms ease;
   box-shadow: 0 14px 40px rgba(23, 33, 39, 0.25);
+}
+
+.toast.toast-error {
+  background: var(--danger);
+  font-weight: 700;
 }
 
 .toast.show {
